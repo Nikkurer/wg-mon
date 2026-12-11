@@ -1,0 +1,39 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+env:
+  CGO_ENABLED: '0'
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: true
+      - name: Run tests
+        run: go test ./... -v
+      - name: Build static Linux binaries
+        shell: bash
+        run: |
+          for arch in amd64 arm64; do
+            GOOS=linux GOARCH="$arch" go build -trimpath -ldflags="-s -w" -o "wg-mon-linux-$arch" .
+          done
+          sha256sum wg-mon-linux-amd64 wg-mon-linux-arm64 > SHA256SUMS
+          cat SHA256SUMS
+      - name: Upload release assets
+        uses: softprops/action-gh-release@v2
+        with:
+          fail_on_unmatched_files: true
+          files: |
+            wg-mon-linux-amd64
+            wg-mon-linux-arm64
+            SHA256SUMS
