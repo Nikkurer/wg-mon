@@ -1,0 +1,25 @@
+[Unit]
+Description=WireGuard traffic history
+After=wg-admin.service
+
+[Service]
+Type=simple
+User=wg-mon
+Group=wg-mon
+SupplementaryGroups=wg-admin
+WorkingDirectory=/opt/wg-mon
+RuntimeDirectory=wg-mon
+RuntimeDirectoryMode=0750
+RuntimeDirectoryPreserve=yes
+StateDirectory=wg-mon
+StateDirectoryMode=0700
+ExecStart=/usr/bin/python3 -m wg_mon serve
+Restart=on-failure
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+RestrictAddressFamilies=AF_UNIX
+
+[Install]
+WantedBy=multi-user.target
